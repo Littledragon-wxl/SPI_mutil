@@ -145,8 +145,45 @@ documents:
         - "automotive lighting functional safety"
         - "matrix headlamp diagnostics"
 
+  - id: stm32_hal_spi_docs
+    title: "STM32Cube HAL SPI API documentation"
+    vendor: "STMicroelectronics"
+    category: "sdk_doc"
+    required: true
+    purpose:
+      - "Understand HAL_SPI_TransmitReceive, HAL_SPI_Transmit, and HAL_SPI_Receive"
+      - "Map spi_bus_t transfer callbacks onto STM32 HAL"
+      - "Understand blocking transfer timeout behavior"
+    recommended_sections:
+      - "HAL SPI exported functions"
+      - "Blocking mode transfer"
+      - "SPI initialization structure"
+    lookup:
+      official_vendor: "STMicroelectronics"
+      search_keywords:
+        - "STM32 HAL SPI transmit receive"
+        - "STM32Cube HAL SPI API"
+
+  - id: stm32_gpio_docs
+    title: "STM32Cube HAL GPIO API documentation"
+    vendor: "STMicroelectronics"
+    category: "sdk_doc"
+    required: true
+    purpose:
+      - "Understand HAL_GPIO_WritePin for CS control"
+      - "Confirm GPIO initialization required for chip-select pins"
+    recommended_sections:
+      - "HAL GPIO exported functions"
+      - "Output mode configuration"
+    lookup:
+      official_vendor: "STMicroelectronics"
+      search_keywords:
+        - "STM32 HAL GPIO WritePin"
+        - "STM32Cube HAL GPIO API"
+
 notes:
   - "This manifest describes documentation dependencies, not source-code dependencies."
   - "Use official vendor documentation when moving the demo to real hardware."
   - "If the sensor model changes, replace the LIS3DH entries first."
   - "If the lamp-driver model changes, replace the matrix LED driver entry and its register assumptions."
+  - "For STM32 ports, confirm your CubeMX-generated SPI mode, baud rate, and CS pin configuration against the device datasheets."

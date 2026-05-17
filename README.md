@@ -28,11 +28,16 @@
 |-- MODULE.bazel
 |-- docs
 |   |-- bazel_build_guide.md
+|   |-- multi_mcu_porting_strategy.md
 |   |-- shared_spi_multi_device_guide.md
+|   |-- stm32_hal_porting_guide.md
 |   `-- spi_sensor_guide.md
 |-- include
 |   |-- lis3dh.h
 |   |-- matrix_led.h
+|   |-- stm32_demo_board.h
+|   |-- stm32_shared_spi_demo.h
+|   |-- stm32_spi_port.h
 |   `-- spi_hal.h
 |-- third_party
 |   `-- docs_manifest.yaml
@@ -40,6 +45,8 @@
     |-- lis3dh.c
     |-- matrix_led.c
     |-- spi_hal.c
+    |-- stm32_shared_spi_demo.c
+    |-- stm32_spi_port.c
     `-- main.c
 ```
 
@@ -47,13 +54,24 @@
 
 1. 先看 `docs/spi_sensor_guide.md`，建立 SPI 通信全局概念
 2. 再看 `docs/shared_spi_multi_device_guide.md`，理解一条 SPI 总线为什么能挂多个设备
-3. 再看 `docs/bazel_build_guide.md`，理解 Bazel 是怎样描述这个工程的
-4. 再看 `third_party/docs_manifest.yaml`，知道这个项目依赖哪些第三方文档
-5. 接着看 `include/spi_hal.h`，理解共享总线和设备对象的抽象接口
-6. 然后看 `src/lis3dh.c` 和 `src/matrix_led.c`，理解两个设备如何挂到同一总线上
-7. 最后看 `src/main.c`，理解 MCU 主流程如何顺序调度多个 SPI 设备
+3. 再看 `docs/stm32_hal_porting_guide.md`，理解 STM32 HAL 适配层怎么接
+4. 再看 `docs/multi_mcu_porting_strategy.md`，理解后续为什么还能扩展到多 MCU
+5. 再看 `docs/bazel_build_guide.md`，理解 Bazel 是怎样描述这个工程的
+6. 再看 `third_party/docs_manifest.yaml`，知道这个项目依赖哪些第三方文档
+7. 接着看 `include/spi_hal.h`，理解共享总线和设备对象的抽象接口
+8. 然后看 `src/lis3dh.c` 和 `src/matrix_led.c`，理解两个设备如何挂到同一总线上
+9. 最后看 `src/stm32_spi_port.c` 和 `src/stm32_shared_spi_demo.c`
 
-## 可选：作为桌面示例编译
+## 桌面示例与 STM32 适配
+
+这个项目现在同时保留了两类入口：
+
+- `src/main.c`
+  这是桌面/教学版入口，带软件模拟设备，便于先理解架构
+- `src/stm32_shared_spi_demo.c`
+  这是 STM32 HAL 适配版示例，便于接入 CubeMX 工程
+
+### 可选：作为桌面示例编译
 
 因为 `src/main.c` 内置了一个软件模拟的 `LIS3DH`，所以这个项目也可以当作普通 C 程序在桌面环境编译，用来观察主流程和驱动调用关系。
 
@@ -140,30 +158,22 @@ bazel run //:spi_sensor_demo
 
 ## 如何迁移到你的 MCU 工程
 
-你需要做的主要是替换 `src/main.c` 里的板级函数和设备上下文：
+如果你只是阅读通用架构，主要看：
 
-- `board_spi_transfer()`
-- `board_cs_low()`
-- `board_cs_high()`
-- `board_delay_ms()`
+- `src/main.c`
+- `include/spi_hal.h`
+- `src/lis3dh.c`
+- `src/matrix_led.c`
 
-当前 `src/main.c` 里还放了两个软件模拟设备：
+如果你要接入真实 STM32 工程，主要看：
 
-- `LIS3DH` 传感器
-- `Matrix LED Driver`
+- `include/stm32_spi_port.h`
+- `src/stm32_spi_port.c`
+- `include/stm32_demo_board.h`
+- `src/stm32_shared_spi_demo.c`
 
-它们的作用是演示：  
-同一个 MCU 如何在一条共享 SPI 总线上，先访问传感器，再访问矩阵灯驱动器。
-
-如果你要接真实硬件，可以保留主流程和分层设计，只替换底层板级函数和真实设备接入逻辑，不需要保留这段模拟逻辑。
-
-这些函数通常会映射到你自己的 MCU SDK，例如：
-
-- STM32 HAL
-- STM32 LL
-- NXP SDK
-- ESP-IDF
-- Nordic SDK
+现在这个项目已经提供了 STM32 HAL 端口层，不需要再把 `HAL_SPI_TransmitReceive()` 直接塞进设备驱动里。  
+如果以后要扩展到别的 MCU，也建议继续沿用“通用驱动 + 平台端口层”的方式。
 
 ## 适合继续扩展的方向
 
@@ -174,8 +184,11 @@ bazel run //:spi_sensor_demo
 - 将矩阵灯驱动器替换成你的真实 LED driver
 - 为共享 SPI 总线增加 RTOS 互斥锁或事务调度
 - 将示例换成你实际使用的传感器
+- 新增 NXP/ESP32/Nordic 等平台端口层
 
 详细说明见：
 
 - `docs/spi_sensor_guide.md`
 - `docs/shared_spi_multi_device_guide.md`
+- `docs/stm32_hal_porting_guide.md`
+- `docs/multi_mcu_porting_strategy.md`
