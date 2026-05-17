@@ -1,0 +1,58 @@
+cc_library(
+    name = "spi_hal",
+    srcs = [
+        "src/spi_hal.c",
+    ],
+    hdrs = [
+        "include/spi_hal.h",
+    ],
+    includes = [
+        "include",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "lis3dh_driver",
+    srcs = [
+        "src/lis3dh.c",
+    ],
+    hdrs = [
+        "include/lis3dh.h",
+    ],
+    includes = [
+        "include",
+    ],
+    deps = [
+        ":spi_hal",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "matrix_led_driver",
+    srcs = [
+        "src/matrix_led.c",
+    ],
+    hdrs = [
+        "include/matrix_led.h",
+    ],
+    includes = [
+        "include",
+    ],
+    deps = [
+        ":spi_hal",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "spi_sensor_demo",
+    srcs = [
+        "src/main.c",
+    ],
+    deps = [
+        ":lis3dh_driver",
+        ":matrix_led_driver",
+    ],
+)

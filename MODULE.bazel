@@ -1,0 +1,4 @@
+module(
+    name = "spi_sensor_demo",
+    version = "0.1.0",
+)

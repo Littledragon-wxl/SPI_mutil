@@ -1,0 +1,152 @@
+manifest_version: 1
+project: spi_sensor_demo
+description: >
+  Third-party documentation references used to understand the SPI bus model,
+  the LIS3DH sensor register map, and how to migrate the example to a real MCU.
+
+documents:
+  - id: lis3dh_datasheet
+    title: "LIS3DH MEMS digital output motion sensor ultra-low-power high-performance 3-axis nano accelerometer"
+    vendor: "STMicroelectronics"
+    category: "datasheet"
+    required: true
+    purpose:
+      - "Confirm WHO_AM_I register value"
+      - "Confirm SPI read/write command bit usage"
+      - "Confirm CTRL_REG1 and CTRL_REG4 configuration meaning"
+      - "Confirm OUT_X_L to OUT_Z_H data format"
+    recommended_sections:
+      - "Pin description"
+      - "SPI serial interface"
+      - "Register map"
+      - "CTRL_REG1"
+      - "CTRL_REG4"
+      - "OUT_X_L to OUT_Z_H"
+    lookup:
+      official_vendor: "STMicroelectronics"
+      search_keywords:
+        - "LIS3DH datasheet pdf"
+        - "LIS3DH register map"
+
+  - id: lis3dh_application_notes
+    title: "LIS3DH application notes and design guidance"
+    vendor: "STMicroelectronics"
+    category: "application_note"
+    required: false
+    purpose:
+      - "Understand recommended initialization sequences"
+      - "Understand resolution, filtering, and measurement interpretation"
+      - "Learn practical board-level usage suggestions"
+    recommended_sections:
+      - "Initialization examples"
+      - "Measurement configuration"
+      - "Interrupt or FIFO usage"
+    lookup:
+      official_vendor: "STMicroelectronics"
+      search_keywords:
+        - "LIS3DH application note"
+        - "LIS3DH design guide"
+
+  - id: mcu_spi_reference_manual
+    title: "Target MCU reference manual SPI chapter"
+    vendor: "MCU vendor for your platform"
+    category: "reference_manual"
+    required: true
+    purpose:
+      - "Map board_spi_transfer() to the real SPI peripheral"
+      - "Confirm CPOL and CPHA configuration fields"
+      - "Confirm chip-select timing constraints if hardware NSS is used"
+    recommended_sections:
+      - "SPI peripheral overview"
+      - "Clock polarity and phase"
+      - "Transmit and receive sequence"
+      - "Blocking, interrupt, or DMA transfer mode"
+    lookup:
+      official_vendor: "Your MCU vendor"
+      search_keywords:
+        - "MCU SPI reference manual"
+        - "SPI peripheral chapter"
+
+  - id: mcu_gpio_reference_manual
+    title: "Target MCU GPIO chapter"
+    vendor: "MCU vendor for your platform"
+    category: "reference_manual"
+    required: true
+    purpose:
+      - "Implement CS pin control"
+      - "Configure SPI alternate function pins"
+    recommended_sections:
+      - "GPIO mode configuration"
+      - "Alternate function selection"
+      - "Output control"
+    lookup:
+      official_vendor: "Your MCU vendor"
+      search_keywords:
+        - "MCU GPIO reference manual"
+        - "alternate function GPIO"
+
+  - id: bazel_cc_rules_docs
+    title: "Bazel C/C++ rules documentation"
+    vendor: "Bazel"
+    category: "build_system_doc"
+    required: false
+    purpose:
+      - "Understand cc_library and cc_binary usage"
+      - "Extend the demo toward a larger build graph"
+    recommended_sections:
+      - "cc_library"
+      - "cc_binary"
+      - "include path handling"
+      - "toolchain overview"
+    lookup:
+      official_vendor: "Bazel"
+      search_keywords:
+        - "Bazel cc_library documentation"
+        - "Bazel cc_binary documentation"
+
+  - id: matrix_led_driver_datasheet
+    title: "Automotive LED matrix driver datasheet"
+    vendor: "LED driver vendor for your platform"
+    category: "datasheet"
+    required: true
+    purpose:
+      - "Confirm SPI command format for the lamp driver"
+      - "Confirm output-enable, current-control, and diagnostic registers"
+      - "Confirm brightness or PWM update mechanism"
+    recommended_sections:
+      - "SPI interface"
+      - "Register map"
+      - "Channel enable"
+      - "PWM or current control"
+      - "Diagnostics and fault reporting"
+    lookup:
+      official_vendor: "Your lamp-driver vendor"
+      search_keywords:
+        - "automotive matrix LED driver datasheet"
+        - "SPI LED driver register map"
+
+  - id: automotive_lighting_safety_docs
+    title: "Automotive lighting functional safety and diagnostics guidance"
+    vendor: "OEM, Tier-1, or standards source"
+    category: "safety_guidance"
+    required: false
+    purpose:
+      - "Understand why lamp control cannot rely on a simple demo driver alone"
+      - "Plan diagnostics, fail-safe behavior, and degraded mode handling"
+      - "Understand system-level safety constraints around adaptive lighting"
+    recommended_sections:
+      - "Fault detection"
+      - "Safe state definition"
+      - "Diagnostic reporting"
+      - "Degraded operation strategy"
+    lookup:
+      official_vendor: "Your organization or standards owner"
+      search_keywords:
+        - "automotive lighting functional safety"
+        - "matrix headlamp diagnostics"
+
+notes:
+  - "This manifest describes documentation dependencies, not source-code dependencies."
+  - "Use official vendor documentation when moving the demo to real hardware."
+  - "If the sensor model changes, replace the LIS3DH entries first."
+  - "If the lamp-driver model changes, replace the matrix LED driver entry and its register assumptions."
